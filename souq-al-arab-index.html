@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5c542">
+<title>سوق العرب | سوقك من مكانك</title>
+<style>
+:root{--y:#f5c542;--ink:#242424;--muted:#6d7075;--line:#ececec}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f8f8f8;color:var(--ink);line-height:1.7}
+.wrap{width:min(1120px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:15px}.brand{font-size:23px;font-weight:bold;display:flex;align-items:center;gap:10px}.logo{background:var(--y);border-radius:13px;padding:3px 13px}
+button{border:0;border-radius:11px;padding:11px 16px;background:var(--y);font-weight:bold;cursor:pointer}
+.hero{background:linear-gradient(120deg,#fff4c9,#fff);padding:44px 0}.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.25;margin:8px 0}.hero p{color:#555;max-width:650px}
+.search{display:flex;gap:8px;background:white;padding:7px;border:1px solid #eadfae;border-radius:14px;max-width:650px}.search input{flex:1;min-width:0;border:0;padding:9px;outline:0}
+section{padding:28px 0}.categories,.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.cat,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;text-align:center}.cat{cursor:pointer;font-weight:bold}.cat span{display:block;font-size:29px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.filters select{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}
+.card{text-align:right;padding:0;overflow:hidden}.pic{background:#f1f1f1;height:120px;display:grid;place-items:center;font-size:42px}.inside{padding:12px}.inside h3{font-size:15px;margin:7px 0}.price{font-weight:bold;font-size:18px}.muted{color:var(--muted);font-size:13px}
+.banner{background:var(--ink);color:white;border-radius:18px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:15px}.banner p{color:#ddd}
+footer{background:#222;color:#fff;padding:25px 0;margin-top:25px}.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;place-items:center;padding:15px}.modal.open{display:grid}.dialog{background:white;border-radius:17px;padding:20px;width:min(500px,100%);max-height:90vh;overflow:auto}.field{display:block;margin:10px 0}.field input,.field select,.field textarea{display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:9px;margin-top:4px}.close{float:left;background:#eee}
+@media(max-width:700px){.categories,.cards{grid-template-columns:repeat(2,1fr)}.banner{display:block}.banner button{margin-top:10px}}
+</style></head>
+<body>
+<header><nav class="wrap"><div class="brand"><span class="logo">س</span> سوق العرب</div><button onclick="showForm()">＋ أضف إعلانك</button></nav></header>
+<main><div class="hero"><div class="wrap"><b>منصة عربية تجمع الأسواق</b><h1>بيع، اشترِ، واكتشف كل شيء<br>في سوق العرب</h1><p>منصة واحدة للإعلانات المبوبة في الدول العربية: منتجات، سيارات، عقارات، إلكترونيات وخدمات.</p><div class="search"><input id="q" placeholder="عن ماذا تبحث؟" oninput="draw()"><button onclick="document.querySelector('#ads').scrollIntoView()">ابحث</button></div></div></div>
+<section class="wrap"><h2>تصفح الأقسام</h2><div class="categories">
+<div class="cat" onclick="filter('الكل')"><span>✨</span>الكل</div><div class="cat" onclick="filter('سيارات')"><span>🚗</span>سيارات</div><div class="cat" onclick="filter('عقارات')"><span>🏠</span>عقارات</div><div class="cat" onclick="filter('إلكترونيات')"><span>📱</span>إلكترونيات</div><div class="cat" onclick="filter('أزياء')"><span>👕</span>أزياء</div><div class="cat" onclick="filter('خدمات')"><span>🛠️</span>خدمات</div></div></section>
+<section class="wrap" id="ads"><div class="head"><div><h2>أحدث الإعلانات</h2><div class="muted">إعلانات تجريبية للعرض فقط</div></div><button onclick="showForm()">أضف إعلاناً</button></div><div class="filters"><select id="country" onchange="draw()"><option value="">كل الدول</option><option>لبنان</option><option>السعودية</option><option>الإمارات</option><option>مصر</option><option>الأردن</option><option>سوريا</option></select></div><div class="cards" id="cards"></div></section>
+<section class="wrap"><div class="banner"><div><h2>عندك شيء للبيع؟</h2><p>أضف إعلانك وابدأ بالوصول إلى المهتمين.</p></div><button onclick="showForm()">أضف إعلانك مجاناً</button></div></section></main>
+<footer><div class="wrap"><b>سوق العرب</b><p class="muted">نسخة أولية قيد التطوير. الإعلانات المضافة هنا تجريبية ومحفوظة على جهازك فقط.</p>© 2026 سوق العرب</div></footer>
+<div class="modal" id="modal"><div class="dialog"><button class="close" onclick="hideForm()">إغلاق ✕</button><h2>أضف إعلانك التجريبي</h2><form id="form"><label class="field">عنوان الإعلان<input name="title" required></label><label class="field">القسم<select name="cat"><option>منتجات</option><option>سيارات</option><option>عقارات</option><option>إلكترونيات</option><option>أزياء</option><option>خدمات</option></select></label><label class="field">السعر بالدولار<input name="price" type="number" min="0" required></label><label class="field">الدولة<select name="country"><option>لبنان</option><option>السعودية</option><option>الإمارات</option><option>مصر</option><option>الأردن</option><option>سوريا</option></select></label><label class="field">الوصف<textarea name="desc"></textarea></label><button>حفظ الإعلان</button></form></div></div>
+<script>
+let data=[{title:"سيارة مستعملة بحالة ممتازة",cat:"سيارات",price:8500,country:"لبنان",icon:"🚙"},{title:"شقة سكنية للإيجار",cat:"عقارات",price:450,country:"الإمارات",icon:"🏢"},{title:"هاتف ذكي 256GB",cat:"إلكترونيات",price:280,country:"السعودية",icon:"📱"},{title:"خدمات تصميم مواقع",cat:"خدمات",price:100,country:"مصر",icon:"💻"}],chosen="الكل";
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function draw(){let q=document.getElementById("q").value.toLowerCase(),c=document.getElementById("country").value;let a=data.filter(x=>(chosen==="الكل"||x.cat===chosen)&&(x.title+" "+x.cat).toLowerCase().includes(q)&&(!c||x.country===c));document.getElementById("cards").innerHTML=a.length?a.map(x=>`<article class="card"><div class="pic">${x.icon||"📦"}</div><div class="inside"><span class="muted">${safe(x.cat)}</span><h3>${safe(x.title)}</h3><div class="price">${Number(x.price).toLocaleString("en-US")} $</div><div class="muted">📍 ${safe(x.country)}</div></div></article>`).join(""):'<p class="muted">لا توجد نتائج مطابقة.</p>'}
+function filter(c){chosen=c;draw();document.getElementById("ads").scrollIntoView()}
+function showForm(){document.getElementById("modal").classList.add("open")}function hideForm(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));data.unshift({title:f.title,cat:f.cat,price:+f.price,country:f.country,icon:({سيارات:"🚗",عقارات:"🏠",إلكترونيات:"📱",أزياء:"👕",خدمات:"🛠️"}[f.cat]||"📦")});draw();e.target.reset();hideForm()});draw();
+</script></body></html>
