@@ -2,55 +2,396 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c32"><title>سوق العرب | سوقك من مكانك</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>سوق العرب | سوقك من مكانك</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f5;color:#202b27}
-header,footer{background:#123c32;color:white;padding:20px 5%}header p{color:#d3e5dc}.logo{font-size:27px;font-weight:bold}
-.wrap{width:92%;max-width:1100px;margin:auto}.hero{background:linear-gradient(135deg,#123c32,#27845e);color:white;padding:35px 20px;text-align:center;border-radius:0 0 22px 22px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f5;color:#202b27}
+header,footer{background:#123c32;color:white;padding:20px 5%}
+header p{color:#d3e5dc}
+.logo{font-size:27px;font-weight:bold}
+.wrap{width:92%;max-width:1100px;margin:auto}
+.hero{background:linear-gradient(135deg,#123c32,#27845e);color:white;padding:35px 20px;text-align:center;border-radius:0 0 22px 22px}
 input,select,textarea{font:inherit;padding:13px;border:1px solid #ddd;border-radius:10px;width:100%;background:white;margin:7px 0}
-button{font:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}.primary{background:#e6a93d;color:#172c22;font-weight:bold}
-.search{display:flex;gap:8px;max-width:650px;margin:20px auto}.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}
-.cat{background:white;padding:17px 5px;text-align:center;border-radius:13px;cursor:pointer;border:1px solid #e7ece9}.cat b{display:block;font-size:25px}.cat.active{border:2px solid #23845b;background:#edf8f1}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #e8ece9}
-.card img{width:100%;height:165px;object-fit:cover;background:#e8eeea}.card-content{padding:14px}.price{color:#218052;font-size:20px;font-weight:bold}
-.muted{color:#77817c;font-size:13px}.contact{background:#17834c;color:white;width:100%;margin-top:10px}.addbox{background:white;padding:20px;border-radius:15px;margin:30px 0}
-.notice{padding:12px;border-radius:10px;background:#edf8f1;margin-top:12px;font-size:14px}footer{text-align:center;margin-top:35px}
-@media(max-width:500px){.categories{grid-template-columns:repeat(2,1fr)}.search{flex-direction:column}.hero h1{font-size:23px}}
-</style></head><body>
-<header><div class="logo">🛒 سوق العرب</div><p>سوقك من مكانك — بيع واشتري بسهولة</p></header>
-<section class="hero"><h1>أهلاً بك في سوق العرب</h1><p>اكتشف أفضل العروض والإعلانات في العالم العربي</p>
-<div class="search"><input id="search" placeholder="ماذا تبحث عنه؟"><button class="primary" id="searchBtn">ابحث الآن 🔍</button></div></section>
-<main class="wrap"><h2>تصفح الأقسام</h2><div class="categories">
-<div class="cat active" data-category="الكل"><b>🌍</b>كل الإعلانات</div><div class="cat" data-category="سيارات"><b>🚗</b>السيارات</div>
-<div class="cat" data-category="عقارات"><b>🏠</b>العقارات</div><div class="cat" data-category="هواتف"><b>📱</b>الهواتف</div>
-<div class="cat" data-category="إلكترونيات"><b>💻</b>الإلكترونيات</div><div class="cat" data-category="أخرى"><b>📦</b>أخرى</div></div>
-<div style="display:flex;justify-content:space-between;align-items:center"><h2>أحدث الإعلانات</h2><span class="muted" id="count">جارٍ التحميل...</span></div>
+button{font:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.primary{background:#e6a93d;color:#172c22;font-weight:bold}
+.search{display:flex;gap:8px;max-width:650px;margin:20px auto}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}
+.cat{background:white;padding:17px 5px;text-align:center;border-radius:13px;cursor:pointer;border:1px solid #e7ece9}
+.cat b{display:block;font-size:25px}
+.cat.active{border:2px solid #23845b;background:#edf8f1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #e8ece9}
+.card img{width:100%;height:165px;object-fit:cover;background:#e8eeea}
+.card-content{padding:14px}
+.price{color:#218052;font-size:20px;font-weight:bold}
+.muted{color:#77817c;font-size:13px}
+.contact{background:#17834c;color:white;width:100%;margin-top:10px}
+.addbox,.adminbox{background:white;padding:20px;border-radius:15px;margin:30px 0}
+.notice{padding:12px;border-radius:10px;background:#edf8f1;margin-top:12px;font-size:14px}
+.adminbox{border:2px solid #dce8e0}
+.admin-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-item{border:1px solid #e1e8e3;padding:14px;border-radius:12px;margin:12px 0}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.approve{background:#16834c;color:white}
+.reject{background:#b87917;color:white}
+.delete{background:#b52e2e;color:white}
+.logout{background:#333;color:white}
+.hidden{display:none!important}
+footer{text-align:center;margin-top:35px}
+@media(max-width:500px){
+.categories{grid-template-columns:repeat(2,1fr)}
+.search{flex-direction:column}
+.hero h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🛒 سوق العرب</div>
+<p>سوقك من مكانك — بيع واشتري بسهولة</p>
+</header>
+
+<section class="hero">
+<h1>أهلاً بك في سوق العرب</h1>
+<p>اكتشف أفضل العروض والإعلانات في العالم العربي</p>
+<div class="search">
+<input id="search" placeholder="ماذا تبحث عنه؟">
+<button class="primary" id="searchBtn">ابحث الآن 🔍</button>
+</div>
+</section>
+
+<main class="wrap">
+<h2>تصفح الأقسام</h2>
+<div class="categories">
+<div class="cat active" data-category="الكل"><b>🌍</b>كل الإعلانات</div>
+<div class="cat" data-category="سيارات"><b>🚗</b>السيارات</div>
+<div class="cat" data-category="عقارات"><b>🏠</b>العقارات</div>
+<div class="cat" data-category="هواتف"><b>📱</b>الهواتف</div>
+<div class="cat" data-category="إلكترونيات"><b>💻</b>الإلكترونيات</div>
+<div class="cat" data-category="أخرى"><b>📦</b>أخرى</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>أحدث الإعلانات</h2>
+<span class="muted" id="count">جارٍ التحميل...</span>
+</div>
 <div class="cards" id="cards"></div>
-<section class="addbox"><h2>➕ أضف إعلانك مجاناً</h2><p class="muted">لا تحتاج إلى حساب. سيُراجع الإعلان قبل ظهوره للزوار.</p>
-<input id="title" maxlength="90" placeholder="عنوان الإعلان"><select id="category"><option>سيارات</option><option>عقارات</option><option>هواتف</option><option>إلكترونيات</option><option>أخرى</option></select>
-<input id="price" type="number" min="0" placeholder="السعر بالدولار"><input id="city" maxlength="80" placeholder="المدينة والبلد">
-<input id="phone" maxlength="25" placeholder="رقم واتساب مع رمز الدولة"><input id="photo" type="url" placeholder="رابط صورة الإعلان (اختياري)">
+
+<section class="addbox">
+<h2>➕ أضف إعلانك مجاناً</h2>
+<p class="muted">لا تحتاج إلى حساب. سيُراجع الإعلان قبل ظهوره للزوار.</p>
+<input id="title" maxlength="90" placeholder="عنوان الإعلان">
+<select id="category">
+<option>سيارات</option>
+<option>عقارات</option>
+<option>هواتف</option>
+<option>إلكترونيات</option>
+<option>أخرى</option>
+</select>
+<input id="price" type="number" min="0" placeholder="السعر بالدولار">
+<input id="city" maxlength="80" placeholder="المدينة والبلد">
+<input id="phone" maxlength="25" placeholder="رقم واتساب مع رمز الدولة">
+<input id="photo" type="url" placeholder="رابط صورة الإعلان (اختياري)">
 <textarea id="description" maxlength="1200" placeholder="اكتب تفاصيل الإعلان"></textarea>
-<button class="primary" style="width:100%" id="submitAd">إرسال الإعلان للمراجعة</button><div class="notice" id="formMessage">الإعلانات لا تظهر إلا بعد مراجعتها والموافقة عليها.</div></section></main>
-<footer><div class="logo">سوق العرب</div><p>سوقك من مكانك ❤️</p><p>© 2026 سوق العرب - جميع الحقوق محفوظة</p></footer>
+<button class="primary" style="width:100%" id="submitAd">إرسال الإعلان للمراجعة</button>
+<div class="notice" id="formMessage">الإعلانات لا تظهر إلا بعد مراجعتها والموافقة عليها.</div>
+</section>
+
+<section class="adminbox">
+<div class="admin-title">
+<h2>🔐 لوحة إدارة سوق العرب</h2>
+<span class="muted">للمدير فقط</span>
+</div>
+
+<div id="loginArea">
+<p>سجّل الدخول بحساب المدير في Firebase.</p>
+<input id="adminEmail" type="email" placeholder="البريد الإلكتروني للمدير">
+<input id="adminPassword" type="password" placeholder="كلمة المرور">
+<button class="primary" id="loginBtn" style="width:100%">تسجيل دخول المدير</button>
+<div class="notice" id="loginMessage">هذه اللوحة مخصصة لحساب المدير.</div>
+</div>
+
+<div id="adminArea" class="hidden">
+<div class="admin-title">
+<h3>إدارة الإعلانات</h3>
+<button class="logout" id="logoutBtn">تسجيل الخروج</button>
+</div>
+<div class="notice" id="adminMessage">جارٍ تحميل الإعلانات...</div>
+<div id="pendingAds"></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="logo">سوق العرب</div>
+<p>سوقك من مكانك ❤️</p>
+<p>© 2026 سوق العرب - جميع الحقوق محفوظة</p>
+</footer>
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, addDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyD4SRWFM8NGoym-nqbvLlykfAoeTVoa2uc",authDomain:"souq-al-arab-ba9fc.firebaseapp.com",projectId:"souq-al-arab-ba9fc",storageBucket:"souq-al-arab-ba9fc.firebasestorage.app",messagingSenderId:"645933514124",appId:"1:645933514124:web:0a325047a1144e81d12aa9",measurementId:"G-E7QB734G5X"});
-const db=getFirestore(app);let ads=[],current="الكل";const $=id=>document.getElementById(id);
-function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function render(){const q=$("search").value.trim().toLowerCase();const list=ads.filter(a=>(current==="الكل"||a.category===current)&&(String(a.title)+" "+String(a.city)+" "+String(a.description||"")).toLowerCase().includes(q));$("count").textContent=list.length+" إعلان";
-$("cards").innerHTML=list.length?list.map(a=>{const img=a.photo&&/^https?:\/\//i.test(a.photo)?a.photo:"https://placehold.co/600x400?text=Souq+Al+Arab";const phone=String(a.phone||"").replace(/\D/g,"");return `<div class="card"><img src="${safe(img)}" alt="${safe(a.title)}"><div class="card-content"><div class="muted">${safe(a.category)} • ${safe(a.city)}</div><h3>${safe(a.title)}</h3><div class="price">$${Number(a.price).toLocaleString("en-US")}</div><p>${safe(a.description||"")}</p><a href="https://wa.me/${phone}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلانك: "+a.title)}" target="_blank" rel="noopener noreferrer"><button class="contact">تواصل مع البائع عبر واتساب</button></a></div></div>`}).join(""):"<p>لا توجد إعلانات منشورة حالياً في هذا القسم.</p>";}
-document.querySelectorAll(".cat").forEach(el=>el.addEventListener("click",()=>{current=el.dataset.category;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===el));render()}));
-$("searchBtn").addEventListener("click",render);$("search").addEventListener("input",render);
-$("submitAd").addEventListener("click",async()=>{const title=$("title").value.trim(),price=Number($("price").value),city=$("city").value.trim(),phone=$("phone").value.trim(),photo=$("photo").value.trim(),description=$("description").value.trim(),message=$("formMessage");
-if(!title||!Number.isFinite(price)||price<0||!city||!phone){message.textContent="يرجى إدخال العنوان والسعر الصحيح والمدينة ورقم واتساب.";return}
-if(photo&&!/^https?:\/\//i.test(photo)){message.textContent="رابط الصورة غير صحيح؛ اتركه فارغاً أو أدخل رابطاً صحيحاً.";return}
-$("submitAd").disabled=true;$("submitAd").textContent="جارٍ الإرسال...";
-try{await addDoc(collection(db,"ads"),{title,price,city,phone,category:$("category").value,photo,description,status:"pending",createdAt:serverTimestamp()});
-["title","price","city","phone","photo","description"].forEach(id=>$(id).value="");message.textContent="وصل إعلانك للمراجعة. سيظهر للزوار بعد موافقتك عليه."}
-catch(e){console.error(e);message.textContent="تعذّر إرسال الإعلان. تأكد من نشر قواعد Firestore."}
-finally{$("submitAd").disabled=false;$("submitAd").textContent="إرسال الإعلان للمراجعة"}});
-onSnapshot(query(collection(db,"ads"),where("status","==","approved")),snap=>{ads=snap.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{$("count").textContent="تعذّر التحميل";$("cards").textContent="تعذّر الاتصال بقاعدة البيانات."});
-</script></body></html>
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getFirestore,collection,addDoc,query,where,onSnapshot,
+ serverTimestamp,doc,updateDoc,deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyD4SRWFM8NGoym-nqbvLlykfAoeTVoa2uc",
+ authDomain:"souq-al-arab-ba9fc.firebaseapp.com",
+ projectId:"souq-al-arab-ba9fc",
+ storageBucket:"souq-al-arab-ba9fc.firebasestorage.app",
+ messagingSenderId:"645933514124",
+ appId:"1:645933514124:web:0a325047a1144e81d12aa9",
+ measurementId:"G-E7QB734G5X"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+
+let ads=[];
+let current="الكل";
+let adminUnsubscribe=null;
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render(){
+ const term=$("search").value.trim().toLowerCase();
+
+ const list=ads.filter(a=>
+ (current==="الكل"||a.category===current)&&
+ (String(a.title||"")+" "+String(a.city||"")+" "+String(a.description||"")).toLowerCase().includes(term)
+ );
+
+ $("count").textContent=list.length+" إعلان";
+
+ $("cards").innerHTML=list.length?list.map(a=>{
+ const img=a.photo&&/^https?:\/\//i.test(a.photo)
+ ?a.photo:"https://placehold.co/600x400?text=Souq+Al+Arab";
+
+ const phone=String(a.phone||"").replace(/\D/g,"");
+
+ return `<div class="card">
+ <img src="${safe(img)}" alt="${safe(a.title)}">
+ <div class="card-content">
+ <div class="muted">${safe(a.category)} • ${safe(a.city)}</div>
+ <h3>${safe(a.title)}</h3>
+ <div class="price">$${Number(a.price||0).toLocaleString("en-US")}</div>
+ <p>${safe(a.description||"")}</p>
+ <a href="https://wa.me/${phone}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلانك: "+String(a.title||""))}" target="_blank" rel="noopener noreferrer">
+ <button class="contact">تواصل مع البائع عبر واتساب</button>
+ </a>
+ </div></div>`;
+ }).join(""):"<p>لا توجد إعلانات منشورة حالياً.</p>";
+}
+
+document.querySelectorAll(".cat").forEach(el=>{
+ el.addEventListener("click",()=>{
+  current=el.dataset.category;
+  document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===el));
+  render();
+ });
+});
+
+$("searchBtn").addEventListener("click",render);
+$("search").addEventListener("input",render);
+
+$("submitAd").addEventListener("click",async()=>{
+ const title=$("title").value.trim();
+ const price=Number($("price").value);
+ const city=$("city").value.trim();
+ const phone=$("phone").value.trim();
+ const photo=$("photo").value.trim();
+ const description=$("description").value.trim();
+ const message=$("formMessage");
+
+ if(!title||!Number.isFinite(price)||price<0||!city||!phone){
+  message.textContent="يرجى إدخال العنوان والسعر والمدينة ورقم واتساب.";
+  return;
+ }
+
+ if(photo&&!/^https?:\/\//i.test(photo)){
+  message.textContent="رابط الصورة غير صحيح.";
+  return;
+ }
+
+ const btn=$("submitAd");
+ btn.disabled=true;
+ btn.textContent="جارٍ الإرسال...";
+
+ try{
+  await addDoc(collection(db,"ads"),{
+   title,price,city,phone,
+   category:$("category").value,
+   photo,description,
+   status:"pending",
+   createdAt:serverTimestamp()
+  });
+
+  ["title","price","city","phone","photo","description"].forEach(id=>$(id).value="");
+  message.textContent="تم إرسال إعلانك للمراجعة. سيظهر بعد موافقة المدير.";
+ }catch(error){
+  console.error(error);
+  message.textContent="تعذّر إرسال الإعلان. تحقق من اتصالك وقواعد Firestore.";
+ }finally{
+  btn.disabled=false;
+  btn.textContent="إرسال الإعلان للمراجعة";
+ }
+});
+
+onSnapshot(
+ query(collection(db,"ads"),where("status","==","approved")),
+ snapshot=>{
+  ads=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+ },
+ error=>{
+  console.error(error);
+  $("count").textContent="تعذّر التحميل";
+  $("cards").textContent="تعذّر الاتصال بقاعدة البيانات.";
+ }
+);
+
+// تسجيل دخول المدير
+$("loginBtn").addEventListener("click",async()=>{
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+ const message=$("loginMessage");
+ const btn=$("loginBtn");
+
+ if(!email||!password){
+  message.textContent="أدخل البريد الإلكتروني وكلمة المرور.";
+  return;
+ }
+
+ btn.disabled=true;
+ message.textContent="جارٍ تسجيل الدخول...";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  message.textContent="تم تسجيل الدخول. جارٍ التحقق من صلاحيات المدير...";
+ }catch(error){
+  console.error(error);
+  message.textContent="فشل تسجيل الدخول. تحقق من البريد وكلمة المرور.";
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+// التحقق من الحساب عبر صلاحيات Firestore
+onAuthStateChanged(auth,user=>{
+ if(adminUnsubscribe){
+  adminUnsubscribe();
+  adminUnsubscribe=null;
+ }
+
+ if(!user){
+  $("loginArea").classList.remove("hidden");
+  $("adminArea").classList.add("hidden");
+  return;
+ }
+
+ $("loginArea").classList.add("hidden");
+ $("adminArea").classList.remove("hidden");
+ $("adminMessage").textContent="جارٍ التحقق من صلاحيات المدير...";
+
+ adminUnsubscribe=onSnapshot(
+  collection(db,"ads"),
+  snapshot=>{
+   const all=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+   const pending=all.filter(a=>a.status==="pending");
+   showAdminAds(pending);
+   $("adminMessage").textContent="عدد الإعلانات المعلّقة: "+pending.length;
+  },
+  error=>{
+   console.error(error);
+   $("adminMessage").textContent="لا تملك صلاحية الإدارة أو حدث خطأ في الاتصال.";
+   $("pendingAds").textContent="تعذّر تحميل الإعلانات. تأكد من إعداد وثيقة المدير وقواعد Firestore.";
+  }
+ );
+});
+
+function showAdminAds(list){
+ const area=$("pendingAds");
+
+ if(!list.length){
+  area.innerHTML="<p>لا توجد إعلانات بانتظار المراجعة حالياً.</p>";
+  return;
+ }
+
+ area.innerHTML=list.map(a=>`
+ <div class="admin-item">
+ <h3>${safe(a.title)}</h3>
+ <p><b>القسم:</b> ${safe(a.category)}</p>
+ <p><b>السعر:</b> $${Number(a.price||0).toLocaleString("en-US")}</p>
+ <p><b>المدينة:</b> ${safe(a.city)}</p>
+ <p><b>الهاتف:</b> ${safe(a.phone)}</p>
+ <p><b>التفاصيل:</b> ${safe(a.description||"")}</p>
+ <div class="admin-actions">
+ <button class="approve" data-action="approve" data-id="${safe(a.id)}">موافقة ونشر</button>
+ <button class="reject" data-action="reject" data-id="${safe(a.id)}">رفض الإعلان</button>
+ <button class="delete" data-action="delete" data-id="${safe(a.id)}">حذف نهائي</button>
+ </div>
+ </div>
+ `).join("");
+}
+
+$("pendingAds").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-action]");
+ if(!button)return;
+
+ const id=button.dataset.id;
+ const action=button.dataset.action;
+
+ if(!id)return;
+
+ if(action==="approve"&&!confirm("هل تريد نشر هذا الإعلان؟"))return;
+ if(action==="reject"&&!confirm("هل تريد رفض هذا الإعلان؟"))return;
+ if(action==="delete"&&!confirm("هل تريد حذف الإعلان نهائياً؟"))return;
+
+ button.disabled=true;
+
+ try{
+  if(action==="approve"){
+   await updateDoc(doc(db,"ads",id),{status:"approved"});
+  }else if(action==="reject"){
+   await updateDoc(doc(db,"ads",id),{status:"rejected"});
+  }else if(action==="delete"){
+   await deleteDoc(doc(db,"ads",id));
+  }
+ }catch(error){
+  console.error(error);
+  alert("لم تنجح العملية. تأكد من صلاحيات المدير وقواعد Firestore.");
+ }finally{
+  button.disabled=false;
+ }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ try{
+  await signOut(auth);
+  $("adminPassword").value="";
+  $("loginMessage").textContent="تم تسجيل الخروج.";
+ }catch(error){
+  console.error(error);
+  alert("تعذّر تسجيل الخروج.");
+ }
+});
+</script>
+</body>
+</html>
