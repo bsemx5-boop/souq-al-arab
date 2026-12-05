@@ -32,6 +32,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .contact{background:#17834c;color:white;width:100%;margin-top:10px}
 .addbox,.adminbox{background:white;padding:20px;border-radius:15px;margin:30px 0}
 .notice{padding:12px;border-radius:10px;background:#edf8f1;margin-top:12px;font-size:14px}
+.warning{background:#fff2d9;color:#704800}
 .adminbox{border:2px solid #dce8e0}
 .admin-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .admin-item{border:1px solid #e1e8e3;padding:14px;border-radius:12px;margin:12px 0}
@@ -84,7 +85,7 @@ footer{text-align:center;margin-top:35px}
 
 <section class="addbox">
 <h2>➕ أضف إعلانك مجاناً</h2>
-<p class="muted">لا تحتاج إلى حساب. سيُراجع الإعلان قبل ظهوره للزوار.</p>
+<p class="muted">يتم فحص الإعلان تلقائياً قبل عرضه على المدير.</p>
 <input id="title" maxlength="90" placeholder="عنوان الإعلان">
 <select id="category">
 <option>سيارات</option>
@@ -170,6 +171,47 @@ function safe(value){
  }[c]));
 }
 
+// فحص تلقائي مجاني يعتمد على قواعد واضحة
+function reviewAd(ad){
+ const reasons=[];
+ const title=String(ad.title||"").trim();
+ const description=String(ad.description||"").trim();
+ const phone=String(ad.phone||"").replace(/\D/g,"");
+ const text=(title+" "+description).toLowerCase();
+
+ const suspicious=[
+  "ممنوع","مخدرات","سلاح","مسدس","ذخيرة",
+  "تزوير","بطاقة مزورة","سرقة","احتيال",
+  "تهريب","بيانات مسروقة","اختراق"
+ ];
+
+ const misleading=[
+  "مضمون 100%","اربح بسرعة","ربح مضمون",
+  "بدون تعب","تحويل أموال مسبقاً"
+ ];
+
+ if(title.length<5) reasons.push("عنوان الإعلان قصير جداً.");
+ if(description.length<10) reasons.push("تفاصيل الإعلان قليلة.");
+ if(!phone||phone.length<7) reasons.push("رقم التواصل غير مكتمل.");
+ if(!ad.city||ad.city.trim().length<2) reasons.push("المدينة غير واضحة.");
+ if(!Number.isFinite(Number(ad.price))||Number(ad.price)<0)
+  reasons.push("السعر غير صحيح.");
+
+ if(suspicious.some(word=>text.includes(word)))
+  reasons.push("يحتوي الإعلان على كلمات تحتاج تدقيقاً خاصاً.");
+
+ if(misleading.some(word=>text.includes(word)))
+  reasons.push("قد يحتوي الإعلان على ادعاءات مضللة.");
+
+ if(ad.photo&&!/^https?:\/\//i.test(ad.photo))
+  reasons.push("رابط الصورة يحتاج مراجعة.");
+
+ return {
+  result:reasons.length?"review":"normal",
+  reasons
+ };
+}
+
 function render(){
  const term=$("search").value.trim().toLowerCase();
 
@@ -183,7 +225,6 @@ function render(){
  $("cards").innerHTML=list.length?list.map(a=>{
  const img=a.photo&&/^https?:\/\//i.test(a.photo)
  ?a.photo:"https://placehold.co/600x400?text=Souq+Al+Arab";
-
  const phone=String(a.phone||"").replace(/\D/g,"");
 
  return `<div class="card">
@@ -211,6 +252,7 @@ document.querySelectorAll(".cat").forEach(el=>{
 $("searchBtn").addEventListener("click",render);
 $("search").addEventListener("input",render);
 
+// إرسال الإعلان بعد الفحص
 $("submitAd").addEventListener("click",async()=>{
  const title=$("title").value.trim();
  const price=Number($("price").value);
@@ -218,6 +260,7 @@ $("submitAd").addEventListener("click",async()=>{
  const phone=$("phone").value.trim();
  const photo=$("photo").value.trim();
  const description=$("description").value.trim();
+ const category=$("category").value;
  const message=$("formMessage");
 
  if(!title||!Number.isFinite(price)||price<0||!city||!phone){
@@ -230,21 +273,29 @@ $("submitAd").addEventListener("click",async()=>{
   return;
  }
 
+ const checked=reviewAd({title,price,city,phone,photo,description,category});
  const btn=$("submitAd");
  btn.disabled=true;
- btn.textContent="جارٍ الإرسال...";
+ btn.textContent="جارٍ الفحص والإرسال...";
 
  try{
   await addDoc(collection(db,"ads"),{
-   title,price,city,phone,
-   category:$("category").value,
-   photo,description,
+   title,price,city,phone,category,photo,description,
    status:"pending",
+   reviewResult:checked.result,
+   reviewReasons:checked.reasons,
    createdAt:serverTimestamp()
   });
 
   ["title","price","city","phone","photo","description"].forEach(id=>$(id).value="");
-  message.textContent="تم إرسال إعلانك للمراجعة. سيظهر بعد موافقة المدير.";
+
+  if(checked.result==="normal"){
+   message.textContent="اجتاز الإعلان الفحص الأولي. أُرسل للمدير للموافقة قبل النشر.";
+   message.className="notice";
+  }else{
+   message.textContent="الإعلان يحتاج مراجعة المدير: "+checked.reasons.join(" ");
+   message.className="notice warning";
+  }
  }catch(error){
   console.error(error);
   message.textContent="تعذّر إرسال الإعلان. تحقق من اتصالك وقواعد Firestore.";
@@ -253,19 +304,6 @@ $("submitAd").addEventListener("click",async()=>{
   btn.textContent="إرسال الإعلان للمراجعة";
  }
 });
-
-onSnapshot(
- query(collection(db,"ads"),where("status","==","approved")),
- snapshot=>{
-  ads=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  render();
- },
- error=>{
-  console.error(error);
-  $("count").textContent="تعذّر التحميل";
-  $("cards").textContent="تعذّر الاتصال بقاعدة البيانات.";
- }
-);
 
 // تسجيل دخول المدير
 $("loginBtn").addEventListener("click",async()=>{
@@ -293,7 +331,6 @@ $("loginBtn").addEventListener("click",async()=>{
  }
 });
 
-// التحقق من الحساب عبر صلاحيات Firestore
 onAuthStateChanged(auth,user=>{
  if(adminUnsubscribe){
   adminUnsubscribe();
@@ -321,7 +358,7 @@ onAuthStateChanged(auth,user=>{
   error=>{
    console.error(error);
    $("adminMessage").textContent="لا تملك صلاحية الإدارة أو حدث خطأ في الاتصال.";
-   $("pendingAds").textContent="تعذّر تحميل الإعلانات. تأكد من إعداد وثيقة المدير وقواعد Firestore.";
+   $("pendingAds").textContent="تعذّر تحميل الإعلانات. تحقق من وثيقة المدير وقواعد Firestore.";
   }
  );
 });
@@ -334,9 +371,16 @@ function showAdminAds(list){
   return;
  }
 
- area.innerHTML=list.map(a=>`
- <div class="admin-item">
+ area.innerHTML=list.map(a=>{
+ const reasons=Array.isArray(a.reviewReasons)?a.reviewReasons:[];
+ const isReview=a.reviewResult==="review";
+
+ return `<div class="admin-item">
  <h3>${safe(a.title)}</h3>
+ <div class="notice ${isReview?"warning":""}">
+ ${isReview?"⚠️ يحتاج مراجعة المدير":"✅ اجتاز الفحص الأولي"}
+ </div>
+ ${reasons.length?`<p><b>أسباب المراجعة:</b> ${safe(reasons.join("، "))}</p>`:""}
  <p><b>القسم:</b> ${safe(a.category)}</p>
  <p><b>السعر:</b> $${Number(a.price||0).toLocaleString("en-US")}</p>
  <p><b>المدينة:</b> ${safe(a.city)}</p>
@@ -347,8 +391,8 @@ function showAdminAds(list){
  <button class="reject" data-action="reject" data-id="${safe(a.id)}">رفض الإعلان</button>
  <button class="delete" data-action="delete" data-id="${safe(a.id)}">حذف نهائي</button>
  </div>
- </div>
- `).join("");
+ </div>`;
+ }).join("");
 }
 
 $("pendingAds").addEventListener("click",async event=>{
@@ -357,7 +401,6 @@ $("pendingAds").addEventListener("click",async event=>{
 
  const id=button.dataset.id;
  const action=button.dataset.action;
-
  if(!id)return;
 
  if(action==="approve"&&!confirm("هل تريد نشر هذا الإعلان؟"))return;
@@ -376,7 +419,7 @@ $("pendingAds").addEventListener("click",async event=>{
   }
  }catch(error){
   console.error(error);
-  alert("لم تنجح العملية. تأكد من صلاحيات المدير وقواعد Firestore.");
+  alert("لم تنجح العملية. تحقق من صلاحيات المدير وقواعد Firestore.");
  }finally{
   button.disabled=false;
  }
