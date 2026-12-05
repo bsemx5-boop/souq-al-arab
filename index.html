@@ -162,6 +162,10 @@ const auth=getAuth(app);
 const $=id=>document.getElementById(id);
 
 let ads=[];
+const demoAds=[
+ {id:"demo-car",title:"سيارة مستعملة بحالة جيدة",category:"سيارات",price:4500,city:"بيروت - لبنان",description:"هذا مثال توضيحي لشكل الإعلان فقط، وليس عرض بيع حقيقياً.",photo:"",isDemo:true},
+ {id:"demo-phone",title:"هاتف ذكي - نموذج تجريبي",category:"هواتف",price:250,city:"عمّان - الأردن",description:"إعلان تجريبي لا يمثل بائعاً أو منتجاً متاحاً.",photo:"",isDemo:true}
+];
 let current="الكل";
 let adminUnsubscribe=null;
 
@@ -215,7 +219,7 @@ function reviewAd(ad){
 function render(){
  const term=$("search").value.trim().toLowerCase();
 
- const list=ads.filter(a=>
+ const list=[...ads,...demoAds].filter(a=>
  (current==="الكل"||a.category===current)&&
  (String(a.title||"")+" "+String(a.city||"")+" "+String(a.description||"")).toLowerCase().includes(term)
  );
@@ -234,12 +238,21 @@ function render(){
  <h3>${safe(a.title)}</h3>
  <div class="price">$${Number(a.price||0).toLocaleString("en-US")}</div>
  <p>${safe(a.description||"")}</p>
- <a href="https://wa.me/${phone}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلانك: "+String(a.title||""))}" target="_blank" rel="noopener noreferrer">
- <button class="contact">تواصل مع البائع عبر واتساب</button>
- </a>
+ ${a.isDemo?'<div class="notice warning">إعلان تجريبي — ليس عرضاً حقيقياً</div>':`<a href="https://wa.me/${phone}?text=${encodeURIComponent("مرحباً، أنا مهتم بإعلانك: "+String(a.title||""))}" target="_blank" rel="noopener noreferrer"><button class="contact">تواصل مع البائع عبر واتساب</button></a>`}
  </div></div>`;
  }).join(""):"<p>لا توجد إعلانات منشورة حالياً.</p>";
 }
+
+// تحميل الإعلانات المنشورة للعامة من Firestore بشكل مباشر ومتجدد
+const approvedAdsQuery=query(collection(db,"ads"),where("status","==","approved"));
+onSnapshot(approvedAdsQuery,snapshot=>{
+ ads=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+ render();
+},error=>{
+ console.error("تعذّر تحميل الإعلانات المنشورة:",error);
+ $("count").textContent="تعذّر تحميل الإعلانات";
+ $("cards").innerHTML='<p class="notice warning">تعذّر تحميل الإعلانات المنشورة. تحقق من اتصال Firebase وقواعد قراءة الإعلانات المعتمدة.</p>';
+});
 
 document.querySelectorAll(".cat").forEach(el=>{
  el.addEventListener("click",()=>{
